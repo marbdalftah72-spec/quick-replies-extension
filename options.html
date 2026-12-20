@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إعدادات ردود سريعة</title>
+  <style>
+    :root {
+      --bg: #f5f7f8;
+      --surface: #ffffff;
+      --border: #dde3e6;
+      --border-strong: #c8d2d6;
+      --text: #1c2428;
+      --text-muted: #64727a;
+      --primary: #21665a;
+      --primary-hover: #1a544a;
+      --primary-light: #e0efec;
+      --danger: #b42318;
+      --danger-bg: #fdecea;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .page { max-width: 720px; margin: 0 auto; padding: 24px 16px 40px; }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    .subtitle { margin: 0 0 20px; color: var(--text-muted); }
+    .card {
+      margin-bottom: 16px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .card h2 { margin: 0 0 8px; font-size: 16px; }
+    .card p { margin: 0 0 12px; color: var(--text-muted); }
+    .stats { font-weight: 700; color: var(--text); }
+    .btn {
+      display: inline-block;
+      padding: 9px 16px;
+      margin: 0 0 6px 6px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+    .btn-danger { background: var(--surface); border-color: var(--border-strong); color: var(--danger); }
+    .btn-danger:hover { background: var(--danger-bg); }
+    .field { display: block; margin-bottom: 10px; font-weight: 700; }
+    .field-textarea, .field-file {
+      width: 100%;
+      margin-top: 6px;
+      padding: 9px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 13.5px;
+    }
+    .field-textarea { min-height: 110px; resize: vertical; }
+    .status {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 7px;
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      font-weight: 700;
+    }
+    .status.error { background: var(--danger-bg); color: var(--danger); }
+    .options-list { margin: 0; padding: 0; list-style: none; }
+    .options-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-top: 1px solid var(--border);
+    }
+    .options-item:first-child { border-top: 0; }
+    .options-title { font-weight: 700; }
+    .options-meta { color: var(--text-muted); font-size: 12.5px; }
+    .empty { color: var(--text-muted); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>إعدادات ردود سريعة</h1>
+    <p class="subtitle">إدارة نسخة احتياطية من ردودك: تصدير واستيراد واستعادة البيانات التجريبية.</p>
+
+    <section class="card">
+      <h2>الردود الحالية</h2>
+      <p class="stats" id="statsText">جارٍ التحميل</p>
+      <ul id="optionsList" class="options-list"></ul>
+      <p id="optionsEmpty" class="empty hidden">لا توجد ردود محفوظة بعد.</p>
+    </section>
+
+    <section class="card">
+      <h2>تصدير الردود</h2>
+      <p>ينزل ملف JSON فيه كل الردود، تقدر تحتفظ بيه أو تبعته لجهاز تاني.</p>
+      <button type="button" id="exportBtn" class="btn btn-primary">تصدير JSON</button>
+    </section>
+
+    <section class="card">
+      <h2>استيراد الردود</h2>
+      <p>اختار ملف JSON مصدّر من الإضافة، أو الصق محتواه في الخانة. الردود المستوردة تضاف للردود الحالية، والاختصارات المكررة يتم تخطيها.</p>
+      <label class="field">
+        ملف JSON
+        <input type="file" id="importFile" class="field-file" accept=".json,application/json">
+      </label>
+      <label class="field">
+        أو الصق محتوى JSON هنا
+        <textarea id="importText" class="field-textarea" placeholder='[{"title": "...", "shortcut": "/سعر", "category": "مبيعات", "body": "..."}]'></textarea>
+      </label>
+      <button type="button" id="importBtn" class="btn btn-primary">استيراد الردود</button>
+    </section>
+
+    <section class="card">
+      <h2>استعادة وحذف</h2>
+      <p>استعادة البيانات التجريبية ترجع الردود الثمانية الأصلية وتمسح أي ردود أضفتها. الحذف الكامل يمسح كل الردود.</p>
+      <button type="button" id="resetBtn" class="btn btn-secondary">استعادة البيانات التجريبية</button>
+      <button type="button" id="clearBtn" class="btn btn-danger">حذف كل الردود</button>
+    </section>
+
+    <p id="statusMsg" class="status hidden" role="status"></p>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>
